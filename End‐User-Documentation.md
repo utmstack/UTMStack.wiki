@@ -1,1 +1,0 @@
-For more information about UTMStack please visit [https://documentation.utmstack.com/](https://documentation.utmstack.com/)
