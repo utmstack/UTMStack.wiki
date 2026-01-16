@@ -24,6 +24,7 @@ This wiki provides a comprehensive guide for implementing rules, filters, and cu
 - [Scaling & Maintenance](Scaling-and-Maintenance) - How to grow the system and handle upgrades.
 
 ### 💻 Developer Resources
+- [Playground](Playground) - Testing rules and filters in an isolated environment.
 - [Custom Plugin Development](Custom-Plugin-Development) - Building your own Go-based plugins.
 - [Best Practices](Best-Practices) - Guidelines for high-quality detection logic.
 - [Community Resources](Community-Resources) - Getting help and contributing.
