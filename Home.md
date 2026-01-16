@@ -6,7 +6,7 @@ This wiki provides a comprehensive guide for implementing rules, filters, and cu
 
 ## 📖 Documentation Table of Contents
 
-### 🏗️ Getting Started
+### 🚀 Getting Started
 - [Architecture Overview](Architecture-Overview) - How the system is built and integrated.
 - [System Components](Components) - Core EventProcessor and UTMStack plugins.
 - [Development Workflow](Development-Workflow) - Steps to create new rules and filters.
@@ -18,7 +18,7 @@ This wiki provides a comprehensive guide for implementing rules, filters, and cu
 - [Advanced Features](Advanced-Features) - CEL expressions, nested correlation, and multi-stage pipelines.
 - [Real-World Examples](Real-World-Examples) - Practical attack detection configurations.
 
-### 🚀 Operations & Integration
+### 🏗️ Operations & Integration
 - [Integration Guide](Integration-Guide) - Connecting with TI platforms, Slack, JIRA, and more.
 - [Performance & Troubleshooting](Performance-Troubleshooting) - Optimization tips and debugging common issues.
 - [Scaling & Maintenance](Scaling-and-Maintenance) - How to grow the system and handle upgrades.
