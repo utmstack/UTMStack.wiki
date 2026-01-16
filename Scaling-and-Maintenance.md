@@ -31,5 +31,6 @@ UTMStack manages updates through its built-in installer:
 UTMStack uses an internal, distributed architecture to handle traffic spikes. Unlike older systems, it does not require external message brokers (Kafka/RabbitMQ), reducing complexity and infrastructure overhead.
 
 ## Monitoring Health
-- **Prometheus/Grafana**: Use the built-in dashboards to monitor EventProcessor latency, Dropped Events, and OpenSearch health.
-- **Alert Probes**: Set up internal rules to alert if the event ingest rate drops to zero unexpectedly.
+- **Internal Stats**: Use the `stats` plugin to track processing latency, event throughput, and dropped events. These metrics are stored in OpenSearch and can be queried directly via the **Log Explorer** or used to build custom **Dashboards and Visualizations**.
+- **System Logs**: Monitor `utmstack_event-processor-manager` and `utmstack_event-processor-worker` Docker services for errors or performance warnings.
+- **Prometheus & Grafana**: While not integrated by default, you can monitor the system using these tools. You must manually install and configure the appropriate Prometheus exporters (e.g., Linux Exporter) on the host operating system to collect metrics.
