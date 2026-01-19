@@ -3,49 +3,49 @@
 This page provides a detailed reference for all 12 transformation steps available in the EventProcessor parsing pipeline.
 
 ## 1. json
-Parses a field containing a JSON string and maps its keys to fields within the `log.*` namespace.
-- **Required**: `source` (The field containing the JSON string, e.g., `raw`).
+Parses a JSON string and extracts its keys.
+- **Placement**: All extracted keys are **automatically prefixed** with `log.` (e.g., `{"id": 1}` becomes `log.id: 1`).
+- **Required**: `source` (The field containing the JSON string).
 - **Example**: 
   ```yaml
   - json: 
       source: raw
-      where: exists("raw")
   ```
 
 ## 2. rename
-Maps existing fields to new names. Supports renaming multiple fields to a single target or vice versa, though typically used for normalization.
-- **Required**: `from` (Array of source fields), `to` (Target field name).
+Maps existing fields to new names.
+- **Behavior**: Moves the value from the source path to the target path.
+- **Required**: `from` (Array of source paths), `to` (Target path).
 - **Example**:
   ```yaml
   - rename:
-      from: [log.src_ip, log.source_address]
-      to: origin.ip
+      from: [log.user_name, log.login]
+      to: origin.user
   ```
 
 ## 3. cast
-Converts field types to ensure correct indexing and correlation.
-- **Required**: `fields` (Array), `to` (Target type).
+Converts field types.
 - **Supported Types**: `int`, `float`, `string`, `bool`, `[]string`.
+- **Required**: `fields` (Array), `to` (Target type).
 - **Example**:
   ```yaml
   - cast:
-      fields: [origin.port, target.port]
+      fields: [origin.port]
       to: int
   ```
 
 ## 4. delete
-Removes fields from the log to optimize storage and cleanup temporary processing data.
+Removes fields from the log.
 - **Required**: `fields` (Array).
 - **Example**: 
   ```yaml
   - delete: 
-      fields: [raw, temporary_meta]
-      where: equals("actionResult", "success")
+      fields: [raw]
   ```
 
 ## 5. grok
-Uses Go-template-based pattern matching for unstructured text. Since patterns are now globally integrated into the SDK, you can use standard aliases like `{{.ipv4}}` here and in other regex-capable steps (like `trim`).
-
+Pattern matching for unstructured text.
+- **Placement**: Uses the `fieldName` provided in the pattern list **literally**. To use standard namespaces, specify them (e.g., `origin.ip`). By convention, custom fields should use `log.`.
 - **Required**: `source` (Defaults to `raw`), `patterns` (List of `{ fieldName, pattern }`).
 - **Extensibility**: Users can add or modify standard patterns through the **UTMStack WebUI**.
 
@@ -83,16 +83,17 @@ Uses Go-template-based pattern matching for unstructured text. Since patterns ar
 **Example**:
 ```yaml
 - grok:
-    source: log.message
+    source: raw
     patterns:
       - fieldName: origin.ip
         pattern: '{{.ipv4}}'
-      - fieldName: user
-        pattern: 'User: {{.word}}'
+      - fieldName: log.event_id
+        pattern: 'ID: {{.integer}}'
 ```
 
 ## 6. kv (Key-Value)
-Extracts key-value pairs from a string field.
+Extracts key-value pairs from a string.
+- **Placement**: Like the `json` step, all extracted keys are **automatically prefixed** with `log.`.
 - **Required**: `source`, `fieldSplit` (Separator between pairs), `valueSplit` (Separator between key and value).
 - **Example**: 
   ```yaml
@@ -100,36 +101,38 @@ Extracts key-value pairs from a string field.
       source: raw
       fieldSplit: " " 
       valueSplit: "="
-      where: contains("raw", "=")
   ```
 
 ## 7. trim
-Cleans strings by removing prefixes, suffixes, or matching patterns. With the latest SDK, the `regex` function supports global standard patterns (e.g., `{{.int}}`).
+Cleans strings by removing prefixes, suffixes, or matching patterns. 
 - **Required**: `fields` (Array), `function` (`prefix`, `suffix`, `substring`, `regex`).
-- **Optional**: `substring` (The string or regex to remove).
 - **Example**: 
   ```yaml
   - trim: 
-      function: regex
-      substring: "ID: {{.int}}"
-      fields: [log.message]
+      function: suffix
+      substring: ".local"
+      fields: [origin.host]
   ```
 
 ## 8. add
-Injects a new fixed string field into the log.
-- **Required**: `function: 'string'`, `params: { key: "field_name", value: "fixed_value" }`.
+Injects a fixed value into a field.
+- **Function**: `string` (currently supported).
+- **Parameters**: `key` (target path), `value` (string value).
+- **Placement**: Uses the `key` **literally**. 
 - **Example**: 
   ```yaml
   - add: 
       function: string
       params: 
-        key: category
+        key: log.category
         value: security
   ```
 
 ## 9. reformat
-Converts field formats, primarily used for standardizing timestamps.
-- **Required**: `fields` (Array), `function: time`, `fromFormat`, `toFormat`.
+Converts field formats, primarily for timestamps.
+- **Function**: `time` (standardizes time strings).
+- **Parameters**: `fromFormat` (Go layout of the source), `toFormat` (Go layout of the target).
+- **Behavior**: **Overwrites** the value in the specified `fields`.
 - **Example**:
   ```yaml
   - reformat:
@@ -140,19 +143,20 @@ Converts field formats, primarily used for standardizing timestamps.
   ```
 
 ## 10. csv
-Parses comma-separated values from a string field.
-- **Required**: `source`, `separator`, `headers` (Array of target field names).
+Parses comma-separated values.
+- **Placement**: Uses the names provided in `headers` **literally**.
+- **Required**: `source`, `separator`, `headers` (Array of target paths).
 - **Example**:
   ```yaml
   - csv:
       source: raw
       separator: ","
-      headers: [id, user, action, result]
+      headers: [log.id, origin.user, action, actionResult]
   ```
 
 ## 11. dynamic
-Calls an external gRPC plugin for enrichment or complex processing.
-- **Required**: `plugin` (The plugin name), `params` (Map of key-value parameters).
+Calls an external gRPC plugin.
+- **Required**: `plugin` (Name), `params` (Key-value map).
 - **Example**:
   ```yaml
   - dynamic:
@@ -160,12 +164,11 @@ Calls an external gRPC plugin for enrichment or complex processing.
       params: 
         source: origin.ip
         destination: origin.geolocation
-      where: exists("origin.ip")
   ```
 
 ## 12. drop
-Discards the log immediately, halting any further processing in the current or subsequent pipelines.
-- **Required**: `where` (A CEL condition that must be met to drop the log).
+Discards the log immediately.
+- **Required**: `where` (CEL condition).
 - **Example**:
   ```yaml
   - drop:

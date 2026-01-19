@@ -1,68 +1,88 @@
-# Implementing Rules
+## Rule Definition Reference
 
-Rules are YAML definitions used by the Analysis plugin to detect security threats and generate alerts.
+Rules are YAML objects that define what constitutes a security threat. They are processed by the **Analysis** engine.
 
-## Rule Structure
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `id` | `uint32` | Unique ID for the rule. |
+| `name` | `string` | Human-readable name (the Alert Title). |
+| `description` | `string` | Detailed explanation of the threat. |
+| `dataTypes` | `[]string` | List of event types (e.g., `syslog`, `wineventlog`, `linux`). |
+| `adversary` | `string` | Which side of the standard schema represents the attacker (`origin` or `target`). Defaults to `origin`. |
+| `impact` | `object` | Map of `confidentiality`, `integrity`, `availability` (**0-3**). |
+| `where` | `string` | **CEL Expression**. The primary trigger condition. |
+| `afterEvents` | `[]object` | **Correlation engine**. Defines historical searches to perform if `where` is true. |
+| `deduplicateBy` | `[]string` | Array of field paths used to group identical alerts over a period. |
 
-A typical rule includes metadata, conditions, and correlation logic:
+---
+
+## 🛠️ Triggers vs. Correlation
+
+### 1. Simple Analysis (Trigger)
+If your rule only has a `where` clause, it is a "simple" rule. An alert is generated every time an event matches the condition.
+- **Example**: Detect any login from a Restricted User.
+  ```yaml
+  where: 'equals("origin.user", "admin_backup")'
+  ```
+
+### 2. Correlation (`afterEvents`)
+Correlation rules look back in time to find patterns across multiple events. If `where` matches, the engine queries the historical database (OpenSearch).
+- **Logic**: The alert is ONLY created if the `count` of found events matches the threshold within the `within` window.
+- **indexPattern**: Usually `v11-log-*` for events.
+- **with**: Defines the search filters. You can use values from the *triggering* event using `{{path}}`.
+
+---
+
+## 🌩️ Impact and Severity
+
+The **Impact Score** of an alert is calculated as the **maximum value** among its three CIA components (Confidentiality, Integrity, and Availability). This score then determines the alert's **Severity**:
+
+| Impact Score (Max of CIA) | Severity |
+| :--- | :--- |
+| 0 | Information |
+| 1 | Low |
+| 2 | Medium |
+| 3 | High |
+
+---
+
+## 💡 Advanced Example: Brute Force Success
+*Detects a successful login following 5 or more failures from the same IP in the last 12 hours.*
 
 ```yaml
-- id: 1
-  name: "Suspicious Login Pattern"
-  description: "Detects multiple failed logins followed by a success."
-  category: "Authentication"
-  technique: "Brute Force"
-  dataTypes:
-    - google
-  impact:
-    confidentiality: 0
-    integrity: 0
-    availability: 3
+- id: 1001
+  name: "Brute Force Success"
+  description: "A successful login was preceded by multiple failures from the same source IP."
+  dataTypes: [syslog, wineventlog, linux]
   adversary: origin
-  references:
-    - https://attack.mitre.org/techniques/T1110/
-  where: equals("origin.geolocation.country", "United States")
+  impact:
+    confidentiality: 3
+    integrity: 3
+    availability: 0
+  
+  # Trigger: A SUCCESSFUL login
+  where: 'equals("action", "login") && equals("actionResult", "success")'
+
+  # Correlation: Find FAILURES from the same address
   afterEvents:
     - indexPattern: v11-log-*
+      within: now-12h
+      count: 5
       with:
         - field: origin.ip.keyword
           operator: filter_term
-          value: '{{origin.ip}}'
-      within: now-12h
-      count: 5
-  deduplicateBy:
-    - adversary.ip
+          value: '{{origin.ip}}' # Use the IP from the success event
+        - field: actionResult.keyword
+          operator: filter_term
+          value: 'failure'
+
+  deduplicateBy: [adversary.ip, adversary.user]
 ```
 
-## Core Fields
+### afterEvents Operators
+- `filter_term`: Exact match (use on `.keyword` fields).
+- `filter_range`: For numbers or dates.
+- `filter_wildcard`: Support for `*` and `?`.
+- `filter_regex`: For complex pattern matching.
 
-| Field | Description |
-|-------|-------------|
-| `id` | Unique identifier for the rule. |
-| `dataTypes` | Array of log types this rule applies to. |
-| `name` | Human-readable name shown in alerts. |
-| `impact` | Scoring for Confidentiality, Integrity, and Availability (0-5). |
-| `where` | A CEL expression that must return `true` for the rule to trigger. |
-| `afterEvents` | (Optional) Correlation logic to search for related events. |
-| `deduplicateBy` | Fields used to group similar alerts to avoid fatigue. |
-
-## Rule Evaluation Process
-
-1. **Reception**: An event is received from the Parsing stage.
-2. **Filtering**: The engine selects rules matching the event's `dataType`.
-3. **Expression**: The `where` clause is evaluated using Common Expression Language (CEL).
-4. **Correlation**: If `where` is true, the `afterEvents` searches are executed against OpenSearch.
-5. **Alerting**: If all conditions (including `count`) are met, a new alert is generated.
-
-## Dynamic Values
-
-You can reference fields from the triggering event using the `{{path.to.field}}` syntax. This is primarily used within the `with` clauses of `afterEvents`:
-
-```yaml
-with:
-  - field: origin.user.keyword
-    operator: filter_term
-    value: '{{origin.user}}'
-```
-
-For complex logic, see [Advanced Features](Advanced-Features).
+For more complex CEL functions, see the [CEL Overloads Guide](CEL-Overloads).

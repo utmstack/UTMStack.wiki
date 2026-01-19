@@ -9,6 +9,7 @@ This wiki provides a comprehensive guide for implementing rules, filters, and cu
 ### 🚀 Getting Started
 - [Architecture Overview](Architecture-Overview) - How the system is built and integrated.
 - [System Components](Components) - Core EventProcessor and UTMStack plugins.
+- [Standard Event Schema](Standard-Event-Schema) - Comprehensive guide to the standard field mapping.
 - [Development Workflow](Development-Workflow) - Steps to create new rules and filters.
 
 ### 🛠️ Configuration & Implementation

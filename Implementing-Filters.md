@@ -1,47 +1,109 @@
-# Implementing Filters
+## The Parsing Lifecycle
 
-Filters are the building blocks of the data parsing pipeline. They transform raw, unstructured logs into standardized, structured objects ready for analysis.
+1.  **Ingestion**: A log enters the system (via Input Plugin) with basic metadata: `dataSource`, `dataType`, and `tenantId`.
+2.  **Draft Creation**: The engine creates a **Draft** object. The original log is stored in the `raw` field.
+3.  **Pipeline Matching**: The engine iterates through the `pipeline` configuration.
+    *   Stages are evaluated **in order**.
+    *   A stage executes if the log's `dataType` is included in the stage's `dataTypes` array.
+    *   **Multiple Matches**: A log can match and run through multiple stages if they all contain its `dataType`.
+4.  **Step Execution**: Within a stage, steps run sequentially. Each step modifies the Draft's internal JSON string.
+5.  **Finalization**: Once all matching stages finish, the final Draft is converted into a structured **Event** and sent to the Analysis stage.
 
 ## Pipeline Architecture
 
-A filter consists of a `pipeline` which contains one or more stages. Each stage matches specific `dataTypes` and executes a sequence of `steps`.
+A well-designed pipeline follows these four phases:
+
+### phase 1: extraction
+Use `json`, `csv`, `kv`, or `grok` to pull data out of the `raw` string.
+```yaml
+- json:
+    source: raw
+```
+
+### phase 2: normalization
+Map extracted fields to the [Standard Event Schema](Standard-Event-Schema).
+```yaml
+- rename:
+    from: [log.source_ip, log.src]
+    to: origin.ip
+```
+
+### phase 3: enrichment & logic
+Add context or transform data using `dynamic` plugins or `reformat`.
+```yaml
+- dynamic:
+    plugin: com.utmstack.geolocation
+    params: { source: origin.ip, destination: origin.geolocation }
+- cast:
+    fields: [origin.port]
+    to: int
+```
+
+### phase 4: cleanup
+Remove temporary fields and the `raw` log to save storage.
+```yaml
+- delete:
+    fields: [raw, log.temp_id]
+```
+
+---
+
+## Technical Details
+
+### Conditional Execution (`where`)
+Every step can be made conditional using **CEL expressions**. If the expression returns `false`, the step is skipped.
+- **Example**: Only run a `grok` if a certain field exists.
+  ```yaml
+  - grok:
+      source: log.message
+      patterns: [...]
+      where: 'exists("log.message")'
+  ```
+
+### Stopping Processing (`drop`)
+If you encounter "noise" (logs that shouldn't be stored or analyzed), use the `drop` step. It immediately stops the pipeline and discards the log.
+```yaml
+- drop:
+    where: 'contains(raw, "HealthCheck")'
+```
+
+---
+
+## Annotated Full Example
+This example processes a firewall log that arrives as a Key-Value string.
 
 ```yaml
 pipeline:
-  - dataTypes:
-      - wineventlog
+  - dataTypes: [firewall-fortigate-traffic]
     steps:
-      - json:
+      # 1. Extract KV pairs (automatically goes into log.*)
+      - kv:
           source: raw
+          fieldSplit: " "
+          valueSplit: "="
+
+      # 2. Normalize to standard schema
       - rename:
-          from: [log.host.ip]
+          from: [log.src, log.s_ip]
           to: origin.ip
+      - rename:
+          from: [log.dst, log.d_ip]
+          to: target.ip
+
+      # 3. Handle data types for better indexing
+      - cast:
+          fields: [origin.port, target.port]
+          to: int
+
+      # 4. Logical enrichment: Determine action
+      - add:
+          function: string
+          params: { key: action, value: denied }
+          where: 'equals("log.policy", "block")'
+
+      # 5. Cleanup
+      - delete:
+          fields: [raw]
 ```
 
-## How Filters Work
-
-1. **Selection**: When a log arrives, the parsing plugin matches it to a filter stage based on its `dataType`.
-2. **Sequential Execution**: Steps are executed in the exact order they appear in the YAML.
-3. **State Management**: Each step modifies the current "Draft" of the log. If a step fails, the pipeline may continue depending on the step type and error.
-4. **Standardization**: The goal is to map vendor-specific fields (e.g., `src_ip`) to the common UTMStack schema (`origin.ip`).
-
-## Conditional Steps
-
-Every step supports a `where` clause used to determine if the step should run:
-
-```yaml
-- delete:
-    fields: [temporary_meta]
-    where: exists("action")
-```
-
-## Example: Apache Log Processing
-
-Here is a high-level view of an Apache parsing pipeline:
-1. **JSON Parse**: Extract structured metadata from the raw entry.
-2. **Rename**: Map Apache fields to UTMStack standards.
-3. **Grok Patterns**: Extract IP, User, and Path from the message string.
-4. **Enrichment**: Add Geolocation using the `dynamic` plugin.
-5. **Normalization**: Map HTTP status codes to standardized actions (e.g., `accepted`, `denied`).
-
-For a detailed list of all available operations, see the [Filter Steps Reference](Filter-Steps-Reference).
+For a full list of step parameters, see the [Filter Steps Reference](Filter-Steps-Reference).
