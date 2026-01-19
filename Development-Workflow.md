@@ -15,17 +15,19 @@ This guide outlines the standard process for creating and deploying new detectio
 ## Filter Development Lifecycle
 
 1. **Source Discovery**: Identify a new log source (e.g., a new firewall brand).
-2. **Schema Mapping**: Map the raw log fields to the UTMStack Common Schema.
+2. **Schema Mapping**: Map the raw log fields to the [Standard Event Schema](Standard-Event-Schema).
 3. **Pipeline Construction**:
    - Start with a `json` or `kv` step if the log is structured.
    - Use `grok` for unstructured strings.
    - Add `cast` steps for types and `rename` for standardization.
 4. **Enrichment**: Add `dynamic` steps for geolocation or TI lookups.
-5. **Sanitization**: Add a final `delete` step to remove the raw message.
-6. **Testing**: Use the UTMStack Preview feature (if available) or deploy to a dev environment and check the "Log Explorer" to ensure fields appear correctly.
+5. **Sanitization**: Remove temporary or highly redundant fields in the `log.*` namespace to optimize storage.
+   > **Note**: The `raw` field is protected for auditing purposes and cannot be removed.
+6. **Testing**: Use the Playground or deploy to a dev environment and check the "Log Explorer" to ensure fields appear correctly.
 
 ## Debugging Tips
 
 - **Check Logs**: Monitor the EventProcessor logs for "parsing error" or "rule evaluation failed" messages.
 - **Isolate**: If a filter is failing, comment out steps one by one to find the culprit.
-- **Validate Schema**: Ensure that the types you `cast` to match the expected types in the rules (e.g., don't compare a string IP to a rule expecting a keyword).
+- **Validate Schema**: Ensure that the types you `cast` to match the expected types in the rules.
+- **Audit Trace**: Remember that the `raw` field always preserves the original message, which is useful for verifying your parsing logic.
