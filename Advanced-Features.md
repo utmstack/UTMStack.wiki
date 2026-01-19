@@ -11,17 +11,23 @@ The `where` field in rules and filters uses a customized version of the Common E
 | Category | Function | Description |
 | :--- | :--- | :--- |
 | **Existence** | `exists("field")` | Checks if a field exists in the log. |
-| **Logic** | `safe("field", default)` | Returns the field value or a default if it's missing. |
-| **String** | `equals("field", "value")` | Case-sensitive equality check. |
+| **Logic** | `safe("field", default)` | Returns the field value or a default if it's missing (String, Num, Bool). |
+| **String** | `equals("field", "value")` | Case-sensitive equality check (String, Int, Double). |
 | | `equalsIgnoreCase("field", "value")` | Case-insensitive equality check. |
 | | `contains("field", "value")` | True if the field contains the substring. |
+| | `contains("field", ["a", "b"])` | True if the field contains **any** of the strings in the list. |
+| | `containsAll("field", ["a", "b"])` | True if the field contains **all** the strings in the list. |
 | | `startsWith("field", "prefix")` | True if the field starts with the prefix. |
+| | `startsWith("field", ["p1", "p2"])` | True if the field starts with **any** of the prefixes in the list. |
+| | `endsWith("field", "suffix")` | True if the field ends with the suffix. |
+| | `endsWith("field", ["s1", "s2"])` | True if the field ends with **any** of the suffixes in the list. |
 | | `regexMatch("field", "pattern")` | Validates the field against a regular expression. |
 | **Network** | `inCIDR("field", "10.0.0.0/8")` | Checks if an IP field is within a CIDR range. |
-| **Comparison** | `greaterThan("field", "10")` | Numerical comparison (value as string). |
-| | `lessThan("field", "10")` | Numerical comparison (value as string). |
-| **Lists** | `oneOf("field", ["a", "b"])` | True if the field value matches any item in the list. |
-| | `containsAny("field", ["a", "b"])` | True if the field contains any of the strings in the list. |
+| **Comparison** | `greaterThan("field", "10")` | True if field > value (value as string). |
+| | `lessThan("field", "10")` | True if field < value (value as string). |
+| | `greaterOrEqual("field", "10")` | True if field >= value (value as string). |
+| | `lessOrEqual("field", "10")` | True if field <= value (value as string). |
+| **Lists** | `oneOf("field", ["a", "b"])` | True if the field value matches any item in the list (String, Int, Double). |
 
 ### 🚀 Example: Multi-Condition Detection
 ```yaml
