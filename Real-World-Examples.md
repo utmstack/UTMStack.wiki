@@ -29,7 +29,7 @@ pipeline:
       within: now-1h
       count: 5
       with:
-        - { field: "origin.ip.keyword", operator: "filter_term", value: "{{origin.ip}}" }
+        - { field: "origin.ip.keyword", operator: "filter_term", value: "{{.origin.ip}}" }
         - { field: "actionResult.keyword", operator: "filter_term", value: "failure" }
   deduplicateBy: [origin.ip]
 ```
@@ -63,7 +63,7 @@ pipeline:
       within: "now-24h"
       count: 1
       with:
-        - { field: "target.ip.keyword", operator: "filter_term", value: "{{target.ip}}" }
+        - { field: "target.ip.keyword", operator: "filter_term", value: "{{.target.ip}}" }
   deduplicateBy: [origin.ip, target.ip]
 ```
 
@@ -87,6 +87,6 @@ Detects sensitive actions performed outside of normal business hours.
       within: "now-7d"
       count: 1
       with:
-        - { field: "origin.user.keyword", operator: "filter_term", value: "{{origin.user}}" }
+        - { field: "origin.user.keyword", operator: "filter_term", value: "{{.origin.user}}" }
   deduplicateBy: [origin.user, action]
 ```

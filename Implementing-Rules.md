@@ -29,7 +29,7 @@ If your rule only has a `where` clause, it is a "simple" rule. An alert is gener
 Correlation rules look back in time to find patterns across multiple events. If `where` matches, the engine queries the historical database (OpenSearch).
 - **Logic**: The alert is ONLY created if the `count` of found events matches the threshold within the `within` window.
 - **indexPattern**: Usually `v11-log-*` for events.
-- **with**: Defines the search filters. You can use values from the *triggering* event using `{{path}}`.
+- **with**: Defines the search filters. You can use values from the *triggering* event using `{{.path}}`.
 
 ---
 
@@ -71,7 +71,7 @@ The **Impact Score** of an alert is calculated as the **maximum value** among it
       with:
         - field: origin.ip.keyword
           operator: filter_term
-          value: '{{origin.ip}}' # Use the IP from the success event
+          value: '{{.origin.ip}}' # Use the IP from the success event
         - field: actionResult.keyword
           operator: filter_term
           value: 'failure'
