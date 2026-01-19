@@ -8,26 +8,23 @@ The `where` field in rules and filters uses a customized version of the Common E
 
 ### 🛠️ Available Overloads
 
-| Category | Function | Description |
-| :--- | :--- | :--- |
-| **Existence** | `exists("field")` | Checks if a field exists in the log. |
-| **Logic** | `safe("field", default)` | Returns the field value or a default if it's missing (String, Num, Bool). |
-| **String** | `equals("field", "value")` | Case-sensitive equality check (String, Int, Double). |
-| | `equalsIgnoreCase("field", "value")` | Case-insensitive equality check. |
-| | `contains("field", "value")` | True if the field contains the substring. |
-| | `contains("field", ["a", "b"])` | True if the field contains **any** of the strings in the list. |
-| | `containsAll("field", ["a", "b"])` | True if the field contains **all** the strings in the list. |
-| | `startsWith("field", "prefix")` | True if the field starts with the prefix. |
-| | `startsWith("field", ["p1", "p2"])` | True if the field starts with **any** of the prefixes in the list. |
-| | `endsWith("field", "suffix")` | True if the field ends with the suffix. |
-| | `endsWith("field", ["s1", "s2"])` | True if the field ends with **any** of the suffixes in the list. |
-| | `regexMatch("field", "pattern")` | Validates the field against a regular expression. |
-| **Network** | `inCIDR("field", "10.0.0.0/8")` | Checks if an IP field is within a CIDR range. |
-| **Comparison** | `greaterThan("field", "10")` | True if field > value (value as string). |
-| | `lessThan("field", "10")` | True if field < value (value as string). |
-| | `greaterOrEqual("field", "10")` | True if field >= value (value as string). |
-| | `lessOrEqual("field", "10")` | True if field <= value (value as string). |
-| **Lists** | `oneOf("field", ["a", "b"])` | True if the field value matches any item in the list (String, Int, Double). |
+| Category | Function | Field Type (Log) | Literal Type (Rule) | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| **Existence** | `exists("f")` | Any | N/A | Checks if a field exists. |
+| **Logic** | `safe("f", def)` | String, Num, Bool | Matches Field | Returns field value or `def` if missing. |
+| **String** | `equals("f", "v")` | String, Num | Matches Field | Case-sensitive equality check. |
+| | `equalsIgnoreCase` | String | String | Case-insensitive equality. |
+| | `contains` | String | String or List | True if field contains substring(s). |
+| | `containsAll` | String | List of Strings | True if field contains **all** substrings. |
+| | `startsWith` | String | String or List | True if field starts with prefix(es). |
+| | `endsWith` | String | String or List | True if field ends with suffix(es). |
+| | `regexMatch` | String | String (Regex) | Validates field against a regex. |
+| **Network** | `inCIDR("f", "net")` | String (IP) | String (CIDR) | IPv4/v6 within a CIDR range. |
+| **Comparison** | `greaterThan` | Number | String, Int, Double | True if field > value. |
+| | `lessThan` | Number | String, Int, Double | True if field < value. |
+| | `greaterOrEqual` | Number | String, Int, Double | True if field >= value. |
+| | `lessOrEqual` | Number | String, Int, Double | True if field <= value. |
+| **Lists** | `oneOf("f", [...])` | Any | List of Any | True if field matches any item (Numeric or String comparison). |
 
 ### 🚀 Example: Multi-Condition Detection
 ```yaml
@@ -78,10 +75,15 @@ Filters are not limited to a single pass. You can define multiple stages for the
 pipeline:
   - dataTypes: [syslog]
     steps:
-      - grok: { source: raw, pattern: "%{HEADER} %{MESSAGE}" }
+      - grok:
+          source: raw
+          patterns:
+            - fieldName: log.message
+              pattern: '{{.greedy}}'
   - dataTypes: [syslog]
     steps:
-      - json: { source: MESSAGE }
+      - json:
+          source: log.message
 ```
 
 This modular approach allows you to reuse common parsing logic across different log variants.
