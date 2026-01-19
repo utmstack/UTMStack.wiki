@@ -21,7 +21,7 @@ This wiki provides a comprehensive guide for implementing rules, filters, and cu
 
 ### 🏗️ Operations & Integration
 - [Integration Guide](Integration-Guide) - Connecting with TI platforms, Slack, JIRA, and more.
-- [Performance & Troubleshooting](Performance-Troubleshooting) - Optimization tips and debugging common issues.
+- [Performance & Troubleshooting](Performance-&-Troubleshooting) - Optimization tips and debugging common issues.
 - [Scaling & Maintenance](Scaling-and-Maintenance) - How to grow the system and handle upgrades.
 
 ### 💻 Developer Resources

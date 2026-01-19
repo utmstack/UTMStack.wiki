@@ -88,4 +88,4 @@ The **Impact Score** of an alert is calculated as the **maximum value** among it
 - `must_not_term`: Exclude events with this exact value.
 - `must_not_match`: Exclude events with this case-insensitive value.
 
-For more complex CEL functions, see the [CEL Overloads Guide](CEL-Overloads).
+For more complex CEL functions, see the [CEL Overloads Guide](Advanced-Features#available-overloads).
