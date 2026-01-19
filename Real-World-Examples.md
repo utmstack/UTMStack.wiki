@@ -22,7 +22,7 @@ pipeline:
 - id: 201
   dataTypes: [auth_logs]
   name: "Brute Force Detected"
-  impact: { confidentiality: 4, integrity: 3, availability: 2 }
+  impact: { confidentiality: 3, integrity: 2, availability: 1 }
   where: 'exists("origin.ip") && equals("actionResult", "failure")'
   afterEvents:
     - indexPattern: v11-log-auth_logs
@@ -53,7 +53,7 @@ pipeline:
 - id: 202
   dataTypes: [network_flows]
   name: "Potential Data Exfiltration"
-  impact: { confidentiality: 5, integrity: 2, availability: 1 }
+  impact: { confidentiality: 3, integrity: 2, availability: 1 }
   where: >
     exists("origin.bytesSent") && 
     greaterThan("origin.bytesSent", "10000000") && 
@@ -76,11 +76,10 @@ Detects sensitive actions performed outside of normal business hours.
 - id: 203
   dataTypes: [user_activity]
   name: "Suspect Out-of-Hours Activity"
-  impact: { confidentiality: 3, integrity: 4, availability: 2 }
+  impact: { confidentiality: 3, integrity: 2, availability: 1 }
   where: >
     exists("origin.user") && 
-    exists("deviceTime") && 
-    (time.hour < 8 || time.hour > 18) && 
+    (!isBetweenTime("@timestamp", "08:00", "18:00") || isWeekend("@timestamp")) && 
     oneOf("action", ["file_access", "admin_action"])
   afterEvents:
     - indexPattern: "v11-log-*"

@@ -7,6 +7,9 @@ Rules are YAML objects that define what constitutes a security threat. They are 
 | `id` | `uint32` | Unique ID for the rule. |
 | `name` | `string` | Human-readable name (the Alert Title). |
 | `description` | `string` | Detailed explanation of the threat. |
+| `category` | `string` | The threat category (e.g., `Malware`, `System Integrity`). |
+| `technique` | `string` | MITRE ATT&CK technique (e.g., `T1059.003`). |
+| `references` | `[]string` | List of external URLs for additional context. |
 | `dataTypes` | `[]string` | List of event types (e.g., `syslog`, `wineventlog`, `linux`). |
 | `adversary` | `string` | Which side of the standard schema represents the attacker (`origin` or `target`). Defaults to `origin`. |
 | `impact` | `object` | Map of `confidentiality`, `integrity`, `availability` (**0-3**). |
@@ -79,10 +82,10 @@ The **Impact Score** of an alert is calculated as the **maximum value** among it
   deduplicateBy: [adversary.ip, adversary.user]
 ```
 
-### afterEvents Operators
-- `filter_term`: Exact match (use on `.keyword` fields).
-- `filter_range`: For numbers or dates.
-- `filter_wildcard`: Support for `*` and `?`.
-- `filter_regex`: For complex pattern matching.
+### afterEvents Operators (designed for simplicity)
+- `filter_term`: Case-sensitive exact match.
+- `filter_match`: Case-insensitive match.
+- `must_not_term`: Exclude events with this exact value.
+- `must_not_match`: Exclude events with this case-insensitive value.
 
 For more complex CEL functions, see the [CEL Overloads Guide](CEL-Overloads).

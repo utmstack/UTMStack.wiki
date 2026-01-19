@@ -24,7 +24,13 @@ The `where` field in rules and filters uses a customized version of the Common E
 | | `lessThan` | Number | String, Int, Double | True if field < value. |
 | | `greaterOrEqual` | Number | String, Int, Double | True if field >= value. |
 | | `lessOrEqual` | Number | String, Int, Double | True if field <= value. |
-| **Lists** | `oneOf("f", [...])` | Any | List of Any | True if field matches any item (Numeric or String comparison). |
+| **Lists** | `oneOf("f", [...])` | Any | List of Any | True if field matches any item. |
+| **Temporal** | `isHour("f", val)` | String (ISO8601) | Int (0-23) | True if hour matches `val`. |
+| | `isMinute("f", val)` | String (ISO8601) | Int (0-59) | True if minute matches `val`. |
+| | `isDayOfWeek("f", val)` | String (ISO8601) | Int (0-6) | True if day (0=Sun) matches `val`. |
+| | `isWeekend("f")` | String (ISO8601) | N/A | True if Saturday or Sunday. |
+| | `isWorkDay("f")` | String (ISO8601) | N/A | True if Monday to Friday. |
+| | `isBetweenTime("f", "start", "end")` | String (ISO8601) | String ("HH:MM") | True if falls within range. |
 
 ### 🚀 Example: Multi-Condition Detection
 ```yaml

@@ -12,8 +12,8 @@ Metadata fields that describe the event itself.
 | Field | Description |
 | :--- | :--- |
 | `id` | Unique identifier for the event (UUID). |
-| `@timestamp` | The time the event was processed in ISO8601 format. |
-| `deviceTime` | The original timestamp from the source device. |
+| `@timestamp` | The time the event was processed by the engine in ISO8601 format. |
+| `deviceTime` | The original timestamp from the source device. If missing, it defaults to `@timestamp`. |
 | `dataType` | The category of the log (e.g., `syslog`, `wineventlog`, `linux`, `firewall-fortigate-traffic`). |
 | `dataSource` | The specific source or integration name (e.g., `o365-tenant-01`). |
 | `tenantId` | Unique ID of the organization the event belongs to. |
@@ -24,7 +24,7 @@ Metadata fields that describe the event itself.
 | `connectionStatus` | Status of the connection (e.g., `established`, `closed`). |
 | `statusCode` | Numerical status if applicable (e.g., HTTP 404). |
 | `severity` | Event importance (`debug`, `info`, `warning`, `error`, `critical`). |
-| `raw` | The original, unmodified log message. |
+| `raw` | The original, unmodified log message. **Read-only**. |
 | `compliance` | A map of regulatory tags (e.g., `hipaa`, `pci`, `gdpr`) with their associated values. |
 | `errors` | A list of string descriptions for any issues encountered during processing. |
 
@@ -68,7 +68,15 @@ Used to describe the "Who" and "Whom" of an event. Both namespaces support the s
 | `email` / `emailAddress` | Email address. |
 | `emailSubject` / `emailBody` | Email content metadata. |
 | `emailDisplayName` / `emailXMailer` | Email client metadata. |
+| `emailThreadIndex` | Position of the email in a conversation thread. |
+| `dkim` / `dkimSignature` | Email authentication data. |
 | `jabberId` / `cookie` | Chat or Web session identifiers. |
+
+#### WHOIS
+| Field | Description |
+| :--- | :--- |
+| `whoisRegistrant` | The person or entity that registered the domain. |
+| `whoisRegistrar` | The company that manages the registration of the domain. |
 
 #### Process & File Attributes
 | Field | Description |
@@ -76,6 +84,9 @@ Used to describe the "Who" and "Whom" of an event. Both namespaces support the s
 | `process` | Name of the executable. |
 | `processState` | Current state of the process. |
 | `command` | Full command line executed. |
+| `windowsServiceName` | Logical name of the service. |
+| `windowsServiceDisplayName` | Display name of the service. |
+| `windowsScheduledTask` | Name of the scheduled task. |
 | `file` / `filename` | Base filename. |
 | `path` | Full directory path to the file. |
 | `sizeInBytes` | File size in bytes. |
@@ -85,8 +96,11 @@ Used to describe the "Who" and "Whom" of an event. Both namespaces support the s
 | Field | Description |
 | :--- | :--- |
 | `hash` | Generic hash (usually SHA256). |
-| `md5` / `sha1` / `sha256` | Specific cryptographic hashes. |
-| `sha512` / `authentihash` | Advanced hashes for files and binaries. |
+| `md5` / `sha1` / `sha224` / `sha256` | Specific cryptographic hashes. |
+| `sha384` / `sha512` / `sha512224` / `sha512256` | SHA-2 and variations. |
+| `sha3224` / `sha3256` / `sha3384` / `sha3512` | SHA-3 variants. |
+| `authentihash` / `cdhash` | Code signing and OS specific hashes. |
+| `hex` / `base64` | Encoded representations. |
 
 #### System & Infrastructure
 | Field | Description |
@@ -108,10 +122,11 @@ Used to describe the "Who" and "Whom" of an event. Both namespaces support the s
 #### Resources & Monitoring (Nested under `disks`)
 | Field | Description |
 | :--- | :--- |
-| `connections` | Count of active connections. |
-| `usedCpuPercent` | CPU usage percentage. |
-| `usedMemPercent` | Memory usage percentage. |
-| `totalMem` | Total physical memory. |
+| `connections` | Count of active connections (uint64). |
+| `usedCpuPercent` | CPU usage percentage (0-100). |
+| `usedMemPercent` | Memory usage percentage (0-100). |
+| `totalCpuUnits` | Total CPU capacity/units. |
+| `totalMem` | Total physical memory in bytes. |
 | `disks` | List of disk objects (`name`, `totalSpace`, `usedPercent`). |
 
 #### Geolocation (Nested under `origin.geolocation.*` or `target.geolocation.*`)

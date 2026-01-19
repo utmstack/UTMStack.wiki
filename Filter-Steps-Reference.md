@@ -4,29 +4,31 @@ This page provides a detailed reference for all 12 transformation steps availabl
 
 ## 1. json
 Parses a JSON string and extracts its keys.
+- **Fields**: `source` (Required), `where` (Optional CEL condition).
 - **Placement**: All extracted keys are **automatically prefixed** with `log.` (e.g., `{"id": 1}` becomes `log.id: 1`).
-- **Required**: `source` (The field containing the JSON string).
 - **Example**: 
   ```yaml
   - json: 
       source: raw
+      where: 'contains(raw, "{")'
   ```
 
 ## 2. rename
 Maps existing fields to new names.
+- **Fields**: `from` (Array of source paths), `to` (Target path), `where` (Optional).
 - **Behavior**: Moves the value from the source path to the target path.
-- **Required**: `from` (Array of source paths), `to` (Target path).
 - **Example**:
   ```yaml
   - rename:
       from: [log.user_name, log.login]
       to: origin.user
+      where: 'exists("log.user_name")'
   ```
 
 ## 3. cast
 Converts field types.
+- **Fields**: `fields` (Array), `to` (Target type), `where` (Optional).
 - **Supported Types**: `int`, `float`, `string`, `bool`, `[]string`.
-- **Required**: `fields` (Array), `to` (Target type).
 - **Example**:
   ```yaml
   - cast:
@@ -36,7 +38,7 @@ Converts field types.
 
 ## 4. delete
 Removes fields from the log to optimize storage and indexing.
-- **Required**: `fields` (Array).
+- **Fields**: `fields` (Array), `where` (Optional).
 - **Example**: 
   ```yaml
   - delete: 
@@ -46,8 +48,8 @@ Removes fields from the log to optimize storage and indexing.
 
 ## 5. grok
 Pattern matching for unstructured text.
+- **Fields**: `source` (Defaults to `raw`), `patterns` (List of `{ fieldName, pattern }`), `where` (Optional).
 - **Placement**: Uses the `fieldName` provided in the pattern list **literally**. To use standard namespaces, specify them (e.g., `origin.ip`). By convention, custom fields should use `log.`.
-- **Required**: `source` (Defaults to `raw`), `patterns` (List of `{ fieldName, pattern }`).
 - **Extensibility**: Users can add or modify standard patterns through the **UTMStack WebUI**.
 
 ### Default Standard Patterns
@@ -94,8 +96,8 @@ Pattern matching for unstructured text.
 
 ## 6. kv (Key-Value)
 Extracts key-value pairs from a string.
+- **Fields**: `source`, `fieldSplit` (Separator between pairs), `valueSplit` (Separator between key and value), `where` (Optional).
 - **Placement**: Like the `json` step, all extracted keys are **automatically prefixed** with `log.`.
-- **Required**: `source`, `fieldSplit` (Separator between pairs), `valueSplit` (Separator between key and value).
 - **Example**: 
   ```yaml
   - kv: 
@@ -106,7 +108,7 @@ Extracts key-value pairs from a string.
 
 ## 7. trim
 Cleans strings by removing prefixes, suffixes, or matching patterns. 
-- **Required**: `fields` (Array), `function` (`prefix`, `suffix`, `substring`, `regex`).
+- **Fields**: `fields` (Array), `function` (`prefix`, `suffix`, `substring`, `regex`), `substring` (the string or pattern to trim), `where` (Optional).
 - **Example**: 
   ```yaml
   - trim: 
@@ -117,8 +119,8 @@ Cleans strings by removing prefixes, suffixes, or matching patterns.
 
 ## 8. add
 Injects a fixed value into a field.
-- **Function**: `string` (currently supported).
-- **Parameters**: `key` (target path), `value` (string value).
+- **Fields**: `function` (`string`), `params` (Map), `where` (Optional).
+- **Required Params**: `key` (target path), `value` (the actual value to add).
 - **Placement**: Uses the `key` **literally**. 
 - **Example**: 
   ```yaml
@@ -131,8 +133,7 @@ Injects a fixed value into a field.
 
 ## 9. reformat
 Converts field formats, primarily for timestamps.
-- **Function**: `time` (standardizes time strings).
-- **Parameters**: `fromFormat` (Go layout of the source), `toFormat` (Go layout of the target).
+- **Fields**: `fields` (Array), `function` (`time`), `fromFormat` (Go layout), `toFormat` (Go layout), `where` (Optional).
 - **Behavior**: **Overwrites** the value in the specified `fields`.
 - **Example**:
   ```yaml
@@ -145,8 +146,8 @@ Converts field formats, primarily for timestamps.
 
 ## 10. csv
 Parses comma-separated values.
+- **Fields**: `source`, `separator`, `headers` (Array of target paths), `where` (Optional).
 - **Placement**: Uses the names provided in `headers` **literally**.
-- **Required**: `source`, `separator`, `headers` (Array of target paths).
 - **Example**:
   ```yaml
   - csv:
@@ -157,7 +158,7 @@ Parses comma-separated values.
 
 ## 11. dynamic
 Calls an external gRPC plugin.
-- **Required**: `plugin` (Name), `params` (Key-value map).
+- **Fields**: `plugin` (Name), `params` (Key-value map), `where` (Optional).
 - **Example**:
   ```yaml
   - dynamic:
