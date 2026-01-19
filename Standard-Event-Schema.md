@@ -17,11 +17,16 @@ Metadata fields that describe the event itself.
 | `dataType` | The category of the log (e.g., `syslog`, `wineventlog`, `linux`, `firewall-fortigate-traffic`). |
 | `dataSource` | The specific source or integration name (e.g., `o365-tenant-01`). |
 | `tenantId` | Unique ID of the organization the event belongs to. |
+| `tenantName` | Human-readable name of the tenant. |
 | `action` | The activity performed (e.g., `login`, `file_create`, `connection`). |
 | `actionResult` | The outcome of the action (`success`, `failure`, `denied`). |
 | `protocol` | Network protocol used (e.g., `tcp`, `udp`, `http`). |
+| `connectionStatus` | Status of the connection (e.g., `established`, `closed`). |
 | `statusCode` | Numerical status if applicable (e.g., HTTP 404). |
 | `severity` | Event importance (`debug`, `info`, `warning`, `error`, `critical`). |
+| `raw` | The original, unmodified log message. |
+| `compliance` | A map of regulatory tags (e.g., `hipaa`, `pci`, `gdpr`) with their associated values. |
+| `errors` | A list of string descriptions for any issues encountered during processing. |
 
 ---
 
@@ -43,38 +48,87 @@ Used to describe the "Who" and "Whom" of an event. Both namespaces support the s
 | `port` | Network port (integer). |
 | `mac` | MAC address. |
 | `url` | Full URL if applicable. |
+| `cidr` | Classless Inter-Domain Routing notation. |
+| `bytesSent` / `bytesReceived` | Volume of data transferred. |
+| `packagesSent` / `packagesReceived` | Number of network packets. |
 
-#### Identity Attributes
+#### Fingerprinting & Certificates
+| Field | Description |
+| :--- | :--- |
+| `certificateFingerprint` | Hash of the SSL/TLS certificate. |
+| `ja3Fingerprint` | TLS client fingerprint. |
+| `jarmFingerprint` | Active TLS server fingerprint. |
+| `sshBanner` / `sshFingerprint` | SSH service identification. |
+
+#### Identity & Communication
 | Field | Description |
 | :--- | :--- |
 | `user` | Username or account identifier. |
 | `group` | Security group or role. |
-| `email` | Email address associated with the side. |
+| `email` / `emailAddress` | Email address. |
+| `emailSubject` / `emailBody` | Email content metadata. |
+| `emailDisplayName` / `emailXMailer` | Email client metadata. |
+| `jabberId` / `cookie` | Chat or Web session identifiers. |
 
 #### Process & File Attributes
 | Field | Description |
 | :--- | :--- |
 | `process` | Name of the executable. |
+| `processState` | Current state of the process. |
 | `command` | Full command line executed. |
-| `file` | Base filename. |
+| `file` / `filename` | Base filename. |
 | `path` | Full directory path to the file. |
+| `sizeInBytes` | File size in bytes. |
+| `mimeType` | File MIME type. |
+
+#### Hashes
+| Field | Description |
+| :--- | :--- |
 | `hash` | Generic hash (usually SHA256). |
-| `md5` / `sha256` | Specific cryptographic hashes. |
+| `md5` / `sha1` / `sha256` | Specific cryptographic hashes. |
+| `sha512` / `authentihash` | Advanced hashes for files and binaries. |
+
+#### System & Infrastructure
+| Field | Description |
+| :--- | :--- |
+| `operatingSystem` | OS name and version. |
+| `chromeExtension` | Browser extension ID. |
+| `mobileAppId` | Application ID for mobile platforms. |
+| `windowsServiceName` | Name of the Windows service. |
+| `windowsScheduledTask` | Name of the scheduled task. |
+
+#### Vulnerabilities & Malware
+| Field | Description |
+| :--- | :--- |
+| `cve` | Common Vulnerabilities and Exposures ID. |
+| `cpe` | Common Platform Enumeration. |
+| `malware` / `malwareFamily` | Name or family of detected malware. |
+| `malwareType` | Type of malware (e.g., `ransomware`, `trojan`). |
+
+#### Resources & Monitoring (Nested under `disks`)
+| Field | Description |
+| :--- | :--- |
+| `connections` | Count of active connections. |
+| `usedCpuPercent` | CPU usage percentage. |
+| `usedMemPercent` | Memory usage percentage. |
+| `totalMem` | Total physical memory. |
+| `disks` | List of disk objects (`name`, `totalSpace`, `usedPercent`). |
 
 #### Geolocation (Nested under `origin.geolocation.*` or `target.geolocation.*`)
 | Field | Description |
 | :--- | :--- |
-| `country` | Country name. |
-| `countryCode` | Two-letter ISO country code. |
+| `country` / `countryCode` | Country name and ISO code. |
 | `city` | City name. |
-| `asn` | Autonomous System Number. |
-| `aso` | Autonomous System Organization. |
+| `latitude` / `longitude` | Geographic coordinates. |
+| `asn` / `aso` | Autonomous System Number and Organization. |
+| `accuracy` | Geolocation accuracy radius. |
 
 ---
 
 ## Best Practices for Filtering
 
-1.  **Always Map IPs**: If your log contains IP addresses, map them to `origin.ip` and `target.ip`. This is critical for correlation and geolocation plugins.
-2.  **Normalize Actions**: Use a consistent set of actions (e.g., `login` instead of `logon` or `signin`) to make rules more effective across different log types.
-3.  **Use the Raw Field**: Keep the original log in the `raw` field during the first steps of parsing, then `delete` it at the end of the pipeline to save storage space.
-4.  **Case Sensitivity**: By default, field names are case-sensitive. It is recommended to use **camelCase** for custom `log` fields.
+1.  **Always Map IPs**: If your log contains IP addresses, map them to `origin.ip` and `target.ip`.
+2.  **Normalize Actions**: Use a consistent set of actions (e.g., `login`, `logout`, `file_create`).
+3.  **Enrich Early**: Apply geolocation and threat intel (feeds) as soon as the core fields are mapped.
+4.  **Compliance Mapping**: Use the `compliance` field for tagging logs with regulatory requirements (HIPAA, PCI-DSS, GDPR).
+5.  **Audit Integrity**: The `raw` field is **protected** and contains the original log message. It cannot be deleted by parsing steps, ensuring a verifiable audit trail for every event.

@@ -40,11 +40,12 @@ Add context or transform data using `dynamic` plugins or `reformat`.
 ```
 
 ### phase 4: cleanup
-Remove temporary fields and the `raw` log to save storage.
+Remove temporary fields to optimize storage and indexing.
 ```yaml
 - delete:
-    fields: [raw, log.temp_id]
+    fields: [log.temp_id, log.unnecessary_meta]
 ```
+> **Note**: The `raw` field is protected for auditing purposes and cannot be deleted.
 
 ---
 
@@ -101,9 +102,9 @@ pipeline:
           params: { key: action, value: denied }
           where: 'equals("log.policy", "block")'
 
-      # 5. Cleanup
+      # 5. Cleanup temporary metadata
       - delete:
-          fields: [raw]
+          fields: [log.policy]
 ```
 
 For a full list of step parameters, see the [Filter Steps Reference](Filter-Steps-Reference).

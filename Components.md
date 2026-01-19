@@ -22,11 +22,11 @@ UTMStack provides the open-source layer of specialized plugins and integrations.
 
 | Category | Plugin(s) | Role |
 | :--- | :--- | :--- |
-| **Ingestion** | `inputs` | Receiving logs via HTTP and gRPC (Agents, Syslog-ng). |
+| **Ingestion** | `inputs` | Unified entry point for logs via HTTP and gRPC (Agents, Syslog-ng). |
 | **Integrations** | `aws`, `azure`, `gcp`, `o365`, `crowdstrike`, `sophos`, `bitdefender` | Native cloud and EDR collectors. |
 | **Parsing** | `geolocation` | Enriches events with geographic context. |
-| **Analysis** | `events` | High-level analysis of structured events. |
-| **Correlation** | `alerts`, `soc-ai` | Relationships between alerts and AI-driven SOC insights. |
+| **Output / Storage** | `events` | Indexes all successfully processed events into OpenSearch (using the `v11-log-*` pattern). |
+| **Correlation / Lifecycle** | `alerts` | Handles alert deduplication, parent-child linking, and indexing into the `v11-alert` index. |
 | **Notification** | `stats` | System metrics and internal health reports. |
 | **Management** | `config` | Centralized configuration service. |
 
