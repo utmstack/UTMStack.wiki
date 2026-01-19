@@ -1,5 +1,3 @@
-# Performance & Troubleshooting
-
 Expert guidance on optimizing the EventProcessor and solving common implementation issues.
 
 ## Performance Optimization
