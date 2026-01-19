@@ -35,13 +35,14 @@ Converts field types.
   ```
 
 ## 4. delete
-Removes fields from the log.
+Removes fields from the log to optimize storage and indexing.
 - **Required**: `fields` (Array).
 - **Example**: 
   ```yaml
   - delete: 
-      fields: [raw]
+      fields: [log.temporary_header, log.internal_id]
   ```
+> **Important**: The `raw` field is protected for auditing purposes and cannot be removed by the `delete` step.
 
 ## 5. grok
 Pattern matching for unstructured text.
