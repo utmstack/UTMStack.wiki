@@ -16,7 +16,8 @@ This wiki provides a comprehensive guide for implementing rules, filters, and cu
 - [Implementing Rules](Implementing-Rules) - Creating analysis rules for threat detection.
 - [Implementing Filters](Implementing-Filters) - Building parsing pipelines for data enrichment.
 - [Filter Steps Reference](Filter-Steps-Reference) - Detailed guide for all available parsing steps (JSON, Grok, etc.).
-- [Advanced Features](Advanced-Features) - CEL expressions, nested correlation, and multi-stage pipelines.
+- [CEL Overloads](CEL-Overloads) - Functional overloads for advanced expression language.
+- [Advanced Features](Advanced-Features) - Nested correlation and multi-stage pipelines.
 - [Real-World Examples](Real-World-Examples) - Practical attack detection configurations.
 
 ### 🏗️ Operations & Integration

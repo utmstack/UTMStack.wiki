@@ -52,7 +52,7 @@ Remove temporary fields to optimize storage and indexing.
 ## Technical Details
 
 ### Conditional Execution (`where`)
-Every step can be made conditional using **CEL expressions**. If the expression returns `false`, the step is skipped.
+Every step can be made conditional using **CEL expressions**. If the expression returns `false`, the step is skipped. For a full list of available comparison functions, see the [CEL Overloads Guide](CEL-Overloads).
 - **Example**: Only run a `grok` if a certain field exists.
   ```yaml
   - grok:
