@@ -1,5 +1,3 @@
-# System Components
-
 The ecosystem is built on a two-tier architecture: the high-performance **EventProcessor** engine (managed core) and the **UTMStack** extension layer (open-source ecosystem).
 
 ## EventProcessor (Managed Core)

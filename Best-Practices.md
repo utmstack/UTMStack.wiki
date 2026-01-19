@@ -1,5 +1,3 @@
-# Best Practices
-
 To maintain a high-performance and reliable security monitoring environment, follow these guidelines when developing rules and filters.
 
 ## Rule Development

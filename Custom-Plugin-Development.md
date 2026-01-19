@@ -1,5 +1,3 @@
-# Custom Plugin Development
-
 The EventProcessor is designed for high extensibility through a micro-plugin architecture. By implementing custom plugins, you can extend the system's capabilities in log ingestion, parsing, analysis, and notifications.
 
 ## Architecture Highlights

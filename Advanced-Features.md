@@ -1,5 +1,3 @@
-# Advanced Features
-
 Take your detection and parsing to the next level with advanced correlation and expression language features.
 
 ## CEL Expressions

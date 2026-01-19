@@ -1,5 +1,3 @@
-# Integration Guide
-
 The EventProcessor and UTMStack ecosystem can integrate with external systems to enrich data and streamline response workflows.
 
 ## Threat Intelligence (TI) Platforms

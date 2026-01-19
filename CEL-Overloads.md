@@ -1,5 +1,3 @@
-# CEL Overloads
-
 The `where` field in rules and filters uses a customized version of the Common Expression Language (CEL). Unlike standard CEL which uses method-call syntax (e.g., `field.contains()`), UTMStack uses **functional overloads** that are safer and handle missing fields automatically.
 
 ## 🛠️ Available Overloads

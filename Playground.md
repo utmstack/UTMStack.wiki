@@ -1,5 +1,3 @@
-# EventProcessor Playground
-
 The **Playground** is a command-line tool designed to test your filters and rules in an isolated environment without affecting production. It allows you to simulate log ingestion and observe how logs are transformed and what alerts are triggered.
 
 ## 🚀 Initialization

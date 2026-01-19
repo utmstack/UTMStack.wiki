@@ -1,5 +1,3 @@
-# Community Resources & Support
-
 Join the community to get help, share filters,rules, and contribute to the project.
 
 ## Support Channels

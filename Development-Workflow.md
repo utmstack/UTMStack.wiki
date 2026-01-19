@@ -1,5 +1,3 @@
-# Development Workflow
-
 This guide outlines the standard process for creating and deploying new detection logic and parsing filters.
 
 ## Rule Development Lifecycle

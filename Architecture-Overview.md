@@ -1,5 +1,3 @@
-# Architecture Overview
-
 The EventProcessor and UTMStack integration consists of several components working in harmony to provide a complete security monitoring solution.
 
 ## Core Components

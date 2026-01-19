@@ -1,5 +1,3 @@
-# Scaling & Maintenance
-
 Guidelines for scaling your UTMStack deployment and managing system upgrades.
 
 ## Scaling Strategy

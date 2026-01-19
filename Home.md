@@ -1,5 +1,3 @@
-# Welcome to the UTMStack & EventProcessor Wiki
-
 EventProcessor is a high-performance security event processing and parsing engine. It uses a flexible, plugin-based architecture to collect, analyze, and transform security data from diverse sources.
 
 This wiki provides a comprehensive guide for implementing rules, filters, and custom plugins.

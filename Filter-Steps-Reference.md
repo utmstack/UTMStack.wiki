@@ -1,5 +1,3 @@
-# Filter Steps Reference
-
 This page provides a detailed reference for all 12 transformation steps available in the EventProcessor parsing pipeline.
 
 ## 1. json

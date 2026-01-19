@@ -1,5 +1,3 @@
-# Real-World Examples
-
 Practical YAML configurations for common security scenarios.
 
 ## 1. Detecting Brute Force Attacks

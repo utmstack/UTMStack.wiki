@@ -1,5 +1,3 @@
-# Standard Event Schema
-
 To ensure consistency and allow rules to work across different data sources, the EventProcessor uses a standardized event schema. All filters should aim to map extracted data to these standard fields.
 
 ## Event Structure
