@@ -1,46 +1,44 @@
 # System Components
 
-The EventProcessor ecosystem is powered by a variety of plugins categorized by their role in the data processing pipeline.
+The ecosystem is built on a two-tier architecture: the high-performance **EventProcessor** engine (managed core) and the **UTMStack** extension layer (open-source ecosystem).
 
-## EventProcessor Core Plugins
+## EventProcessor (Managed Core)
+The EventProcessor is the proprietary, high-performance engine that orchestrates the data pipeline. While the core engine repository is private, its functionality is fully extensible through the public SDK and the custom plugin system.
 
-These plugins are built into the core engine for fundamental tasks:
+### Parsing Plugins (Built-in)
+Atomic steps used in filters to structure data.
+- **Data Extraction**: `json`, `kv`, `csv`, `grok`.
+- **Transformation**: `rename`, `cast`, `reformat`, `trim`, `add`.
+- **Control**: `delete`, `drop`.
 
-### Input Plugins
-Collect or receive logs from external sources.
-- **http-input**: Receives logs via HTTP endpoints.
-- **grpc-input**: Receives logs via gRPC.
+### Analysis Engines
+- **cel**: The primary engine for evaluating [Rules](Implementing-Rules) using Common Expression Language.
+- **feeds**: A threat intelligence engine that correlates logs with ThreatWinds malicious indicators (IPs, Domains, Hashes).
 
-### Parsing Plugins
-Extract and enrich data from raw events.
-- **Common Steps**: add, cast, csv, delete, grok, json, kv, reformat, rename, trim.
-- See the [Filter Steps Reference](Filter-Steps-Reference) for details.
+---
 
-### Analysis Plugins
-Process logs to detect security attacks.
-- **analysis**: The main engine for evaluating [Rules](Implementing-Rules).
-- **feeds**: Proprietary Threat Intelligence engine that correlates events with ThreatWinds malicious indicators (IPs, Domains).
+## UTMStack (Open Source Ecosystem)
+UTMStack provides the open-source layer of specialized plugins and integrations. We welcome community contributions in the [UTMStack Repository](https://github.com/utmstack/UTMStack).
 
-## UTMStack Specific Plugins (Open Source)
-
-UTMStack extends the EventProcessor with specialized plugins for enterprise security. **These plugins are Open Source (OSS)** and we welcome community contributions.
-
-| Category | Plugins | Purpose |
+| Category | Plugin(s) | Role |
 | :--- | :--- | :--- |
-| **Inputs** | aws, azure, bitdefender, gcp, o365, sophos | Cloud and third-party security log ingestion. |
-| **Parsing** | geolocation | Enriches events with geographic data based on IP. |
-| **Analysis** | events | Specialized event analysis for UTMStack datasets. |
-| **Correlation** | alerts, soc-ai | Detects relationships between alerts and AI-driven analysis. |
-| **Notification** | stats | Sends statistics and notifications to internal/external systems. |
-| **Sidecar** | config | Manages system configurations and health. |
+| **Ingestion** | `inputs` | Receiving logs via HTTP and gRPC (Agents, Syslog-ng). |
+| **Integrations** | `aws`, `azure`, `gcp`, `o365`, `crowdstrike`, `sophos`, `bitdefender` | Native cloud and EDR collectors. |
+| **Parsing** | `geolocation` | Enriches events with geographic context. |
+| **Analysis** | `events` | High-level analysis of structured events. |
+| **Correlation** | `alerts`, `soc-ai` | Relationships between alerts and AI-driven SOC insights. |
+| **Notification** | `stats` | System metrics and internal health reports. |
+| **Management** | `config` | Centralized configuration service. |
 
-## EventProcessor Core (Proprietary)
+---
 
-The core engine and its fundamental parsing steps (json, grok, kv, etc.) are managed, proprietary components designed for high-performance and stability. While you cannot modify these directly, you can extend their logic using the [go-sdk] and the [Custom Plugin Development] patterns.
+## Architecture & Extensibility
 
-## The go-sdk
+### Orchestration
+The engine manages adaptive queues and worker pools to ensure high-speed ingestion and processing. It enforces the [Standard Event Schema](Standard-Event-Schema) across all components.
 
-The `go-sdk` is the backbone of connectivity. Key components include:
-- `plugins/plugins.proto`: Service definitions for gRPC.
-- `plugins/config.go`: Shared configuration utilities.
-- `plugins/cel.go`: Common Expression Language support for rule evaluation.
+### The Public go-sdk
+Every component—both built-in and community-contributed—interfaces with the system via the Open Source [go-sdk](https://github.com/threatwinds/go-sdk).
+- **Type Safety**: Common definitions for Logs, Events, and Alerts.
+- **Connectivity**: gRPC service definitions for Parsing, Analysis, and Correlation.
+- **Development**: Hot-reloading support for custom plugins.
