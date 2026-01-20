@@ -20,4 +20,4 @@ To maintain a high-performance and reliable security monitoring environment, fol
 ## Performance Checklist
 - [ ] Are data types limited?
 - [ ] Are correlation windows (`within`) in rules kept to the minimum necessary time?
-- [ ] are `afterEvents` counts reasonable? (Max recommended is 50).
+- [ ] are `correlation` counts reasonable? (Max recommended is 50).

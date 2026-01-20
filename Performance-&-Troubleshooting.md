@@ -6,7 +6,7 @@ Expert guidance on optimizing the EventProcessor and solving common implementati
 - **Data Type Narrowing**: Evaluated rules only for the data types they are built for.
 - **Efficient CEL**: Avoid large array lookups or deep nested loops in `where` clauses.
 - **Correlation Windows**: Use the smallest possible `within` window that fulfills the logic.
-- **Limit AfterEvents**: Searching millions of logs is expensive. Filter as much as possible using `with` fields.
+- **Limit Correlation**: Searching millions of logs is expensive. Filter as much as possible using `with` fields.
 
 ### Filter Optimization
 - **Early Exit**: Use `where` clauses to skip unnecessary steps.
@@ -25,7 +25,7 @@ Expert guidance on optimizing the EventProcessor and solving common implementati
 | **Rule not triggering** | Mismatched `dataType` or `where` logic. | Check the "Log Explorer" to ensure the event has the correct type and all fields referenced in the rule. |
 | **Filter not parsing** | Incorrect `source` field or syntax error. | Validate that the `source` field (e.g., `raw`) exists in the input. Check processor logs for YAML parsing errors. |
 | **Alert fatigue** | Missing `deduplicateBy`. | Group alerts by `origin.ip` or `origin.user` to consolidate findings. |
-| **High Latency** | Complex `grok` or large `afterEvents` windows. | Optimize regex patterns or reduce the `within` time window. |
+| **High Latency** | Complex `grok` or large `correlation` windows. | Optimize regex patterns or reduce the `within` time window. |
 
 ## Debugging Workflow
 1. **Logs**: Check `/var/log/utmstack/eventprocessor.log`.

@@ -5,7 +5,7 @@ This guide outlines the standard process for creating and deploying new detectio
 1. **Identify the Threat**: Research the specific attack pattern (e.g., MITRE ATT&CK technique).
 2. **Analyze the Logs**: View sample logs in the UTMStack Log Explorer to identify unique identifiers for the threat.
 3. **Draft the YAML**: Create a new rule file. Define metadata (`id`, `name`, `impact`).
-4. **Implement Conditions**: Write the `where` expression and define any required `afterEvents` correlation.
+4. **Implement Conditions**: Write the `where` expression and define any required `correlation` logic.
 5. **Local Validation**: Test the YAML syntax using a YAML linter.
 6. **Deployment**: Upload the rule to the rules directory of the EventProcessor.
 7. **Simulation**: Generate "attack" logs and verify that an alert is generated and properly deduplicated.

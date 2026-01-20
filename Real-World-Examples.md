@@ -22,7 +22,7 @@ pipeline:
   name: "Brute Force Detected"
   impact: { confidentiality: 3, integrity: 2, availability: 1 }
   where: 'exists("origin.ip") && equals("actionResult", "failure")'
-  afterEvents:
+  correlation:
     - indexPattern: v11-log-auth_logs
       within: now-1h
       count: 5
@@ -56,7 +56,7 @@ pipeline:
     exists("origin.bytesSent") && 
     greaterThan("origin.bytesSent", "10000000") && 
     !inCIDR("target.ip", "10.0.0.0/8") && !inCIDR("target.ip", "192.168.0.0/16")
-  afterEvents:
+  correlation:
     - indexPattern: "v11-log-*"
       within: "now-24h"
       count: 1
@@ -79,7 +79,7 @@ Detects sensitive actions performed outside of normal business hours.
     exists("origin.user") && 
     (!isBetweenTime("@timestamp", "08:00", "18:00") || isWeekend("@timestamp")) && 
     oneOf("action", ["file_access", "admin_action"])
-  afterEvents:
+  correlation:
     - indexPattern: "v11-log-*"
       within: "now-7d"
       count: 1

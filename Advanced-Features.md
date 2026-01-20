@@ -12,14 +12,14 @@ where: >
   (startsWith("origin.user", "admin_") || equals("origin.user", "root"))
 ```
 
-## Nested Correlation (afterEvents)
+## Nested Correlation (`correlation`)
 
-Rules can correlate across multiple indices and time windows using `afterEvents`.
+Rules can correlate across multiple indices and time windows using `correlation`.
 
 ### Multiple Conditions
 You can check for multiple distinct event patterns:
 ```yaml
-afterEvents:
+correlation:
   - indexPattern: "v11-log-*"
     count: 5
     within: "now-1h"
@@ -33,9 +33,9 @@ afterEvents:
 ```
 
 ### OR Logic in Correlation
-Use the `or` field within `afterEvents` to match either of two conditions:
+Use the `or` field within `correlation` to match either of two conditions:
 ```yaml
-afterEvents:
+correlation:
   - indexPattern: "v11-log-*"
     within: "now-12h"
     count: 1
