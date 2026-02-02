@@ -2,63 +2,66 @@ The **Playground** is a command-line tool designed to test your filters and rule
 
 ## 🚀 Initialization
 
-To start using the playground, you must configure the environment variables:
-- **`WORK_DIR`**: The path to your playground directory (defaults to `/workdir` in the SDK).
-- **`MODE`**: The operation mode, which can be `manager` or `worker` (required).
+To start using the playground, you must configure the environment variable:
+- **`WORK_DIR`**: The path to your playground directory. This folder will contain all the configuration, logs, and plugins.
+
+**Warning**: Do not set `WORK_DIR` to `/workdir`, as this is the default production path and the playground will refuse to start to prevent accidental data corruption.
 
 ```bash
-# Example: Setting environment variables and initializing
-export WORK_DIR=$(pwd)/playground
-export MODE=manager
+# Example: Setting environment variable and initializing
+export WORK_DIR=$(pwd)/playground_data
 ./playground -init
 ```
 
-This will create the following folders:
-- `input/`: Where you place your log files for testing (`log.json`).
-- `output/`: Where the `sew` (Simple Event Writer) and `saw` (Simple Alert Writer) plugins will save the results.
-- `pipeline/filters/`: Your filter YAML files.
-- `rules/`: Your rule YAML files.
-- `plugins/`: Where you can place additional gRPC plugin binaries. During initialization, this folder automatically copies all existing plugins from the system directory (`/workdir/plugins/`).
-- `pipeline/config.yaml`: Basic engine configuration (active tenants and plugins).
+This will create the following structure:
+- `input/`: Where you place your raw log files for testing (`log.json`).
+- `output/`: Where results are saved (e.g., via `sew` or `saw` plugins).
+- `pipeline/filters/`: Place your filter YAML files here.
+- `rules/`: Place your analysis and correlation rule YAML files here.
+- `plugins/`: Where plugin binaries reside.
+- `geolocation/`: MaxMind/GeoIP databases used for enrichment.
+- `pipeline/config.yaml`: Core configuration for the engine.
 
 ## 🛠️ How to Use It
 
 ### 1. Prepare the Input Logs
-Place one or more JSON log files in the `input/` directory. The playground will automatically scan this folder and ingest every file it finds. Ensure that the `dataType` and `tenantId` fields in your logs match your filters and rules.
+Place one or more JSON log files in the `input/` directory. Each file should contain a single log in JSON format compatible with the `plugins.Log` struct.
 
 Example `input/log.json`:
 ```json
 {
   "dataType": "syslog",
+  "dataSource": "my-server",
   "tenantId": "ce66672c-e36d-4761-a8c8-90058fee1a24",
   "raw": "<34>Jan 16 20:01:17 my-hostname sshd[1234]: Failed password for invalid user admin from 192.168.1.100 port 54321 ssh2"
 }
 ```
 
 ### 2. Define Filters and Rules
-Place your YAML files in their respective folders. For example:
-- `pipeline/filters/syslog.yaml`
-- `rules/brute_force.yaml`
+Place your YAML files in their respective folders. The playground will load these at startup.
 
 ### 3. Run the Test
-Once your logs and configurations are ready, simply run the playground. It will automatically detect your `WORK_DIR` and process all logs in the `input/` folder:
+Once your logs and configurations are ready, run the playground:
 
 ```bash
-# Process all logs in the input directory
 ./playground
 ```
 
+The tool will:
+1. Start an internal Engine gRPC server.
+2. Initialize and start all plugins found in `plugins/`.
+3. Start a Worker Manager to process data.
+4. Read and enqueue all files from `input/`.
+5. Wait for processing to finish and then shutdown gracefully.
+
 ## 🔍 Inspecting Results
 
-The playground will process the log through all stages (Parsing -> Analysis -> Correlation) and save the results in the `output/` folder:
+The playground is pre-configured (in `config.yaml`) to use the following plugins for output by default:
+- **sew** (Simple Event Writer): Saves parsed events to `output/resulting_log.json`.
+- **saw** (Simple Alert Writer): Saves generated alerts to `output/resulting_alert.json`.
 
-- **Parsed Events**: Saved in `output/resulting_log.json` (via the `sew` plugin).
-- **Generated Alerts**: Saved in `output/resulting_alert.json` (via the `saw` plugin).
-
-If you don't see any files in `output/`, check the console logs to identify errors in your filter logic or CEL rules.
+If you don't see results, check the console output for errors in your YAML logic or CEL expressions.
 
 ## 💡 Tips
-- **Pre-loading**: Unlike production, the playground loads YAML files at startup. If you make changes to your YAML files, you must restart the playground.
-- **Environment Variables**: 
-  - `WORK_DIR`: Must point to the folder containing your configuration and logs. Default: `/workdir`.
-  - `MODE`: Set to `manager` for the main engine or `worker` for distributed processing. Required by the SDK.
+- **Restart Required**: The playground loads all configurations at startup. If you modify a filter or rule, you must restart the process.
+- **Fetching Real Data**: Use the [opensearch-fetcher](Tools-Reference#opensearch-fetcher) to pull real logs from your production environment to use as test cases in the playground.

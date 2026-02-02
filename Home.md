@@ -1,12 +1,10 @@
-EventProcessor is a high-performance security event processing and parsing engine. It uses a flexible, plugin-based architecture to collect, analyze, and transform security data from diverse sources.
-
-This wiki provides a comprehensive guide for implementing rules, filters, and custom plugins.
+This wiki provides a comprehensive guide for the **go-sdk** and the **EventProcessor** ecosystem, including implementation of rules, filters, and custom plugins.
 
 ## 📖 Documentation Table of Contents
 
 ### 🚀 Getting Started
 - [Architecture Overview](Architecture-Overview) - How the system is built and integrated.
-- [System Components](Components) - Core EventProcessor and UTMStack plugins.
+- [System Components](Components) - Core EventProcessor and go-sdk integrations.
 - [Standard Event Schema](Standard-Event-Schema) - Comprehensive guide to the standard field mapping.
 - [Development Workflow](Development-Workflow) - Steps to create new rules and filters.
 
@@ -21,13 +19,10 @@ This wiki provides a comprehensive guide for implementing rules, filters, and cu
 ### 🏗️ Operations & Integration
 - [Integration Guide](Integration-Guide) - Connecting with TI platforms, Slack, JIRA, and more.
 - [Performance & Troubleshooting](Performance-&-Troubleshooting) - Optimization tips and debugging common issues.
-- [Scaling & Maintenance](Scaling-and-Maintenance) - How to grow the system and handle upgrades.
 
 ### 💻 Developer Resources
 - [Playground](Playground) - Testing rules and filters in an isolated environment.
-- [Custom Plugin Development](Custom-Plugin-Development) - Building your own Go-based plugins.
+- [Tools Reference](Tools-Reference) - Utilities like log-pusher and opensearch-fetcher.
+- [Custom Plugin Development](Custom-Plugin-Development) - Building your own Go-based plugins using the go-sdk.
 - [Best Practices](Best-Practices) - Guidelines for high-quality detection logic.
 - [Community Resources](Community-Resources) - Getting help and contributing.
-
----
-*For general end-user documentation, please visit our [Official Documentation](https://documentation.utmstack.com/)*

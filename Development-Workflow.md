@@ -3,7 +3,7 @@ This guide outlines the standard process for creating and deploying new detectio
 ## Rule Development Lifecycle
 
 1. **Identify the Threat**: Research the specific attack pattern (e.g., MITRE ATT&CK technique).
-2. **Analyze the Logs**: View sample logs in the UTMStack Log Explorer to identify unique identifiers for the threat.
+2. **Analyze the Logs**: Review sample logs in your environment to identify unique identifiers for the threat.
 3. **Draft the YAML**: Create a new rule file. Define metadata (`id`, `name`, `impact`).
 4. **Implement Conditions**: Write the `where` expression and define any required `correlation` logic.
 5. **Local Validation**: Test the YAML syntax using a YAML linter.
@@ -21,7 +21,7 @@ This guide outlines the standard process for creating and deploying new detectio
 4. **Enrichment**: Add `dynamic` steps for geolocation or TI lookups.
 5. **Sanitization**: Remove temporary or highly redundant fields in the `log.*` namespace to optimize storage.
    > **Note**: The `raw` field is protected for auditing purposes and cannot be removed.
-6. **Testing**: Use the Playground or deploy to a dev environment and check the "Log Explorer" to ensure fields appear correctly.
+6. **Testing**: Use the [Playground](Playground) or deploy to a dev environment and use [log-pusher](Tools-Reference#log-pusher) to ingest test logs and check results.
 
 ## Debugging Tips
 
