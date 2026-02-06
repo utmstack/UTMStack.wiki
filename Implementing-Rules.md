@@ -15,8 +15,8 @@ Rules are YAML objects that define what constitutes a security threat. They are 
 | `impact` | `object` | Map of `confidentiality`, `integrity`, `availability` (**0-3**).                                            |
 | `where` | `string` | **CEL Expression**. The primary trigger condition.                                                          |
 | `correlation` | `[]object` | **Correlation logic**. Defines historical searches to perform if `where` is true.                           |
-| `deduplicateBy` | `[]string` | Fields used to **suppress** similar alerts. If matches continue within the window, no new alert is created. |
-| `groupBy` | `[]string` | Fields used to **parent** alerts. If a similar alert exists, new ones are attached as children.             |
+| `deduplicateBy` | `[]string` | Fields used to **suppress** similar alerts. If matches continue within the time window, no new alerts are created. |
+| `groupBy` | `[]string` | Fields used to compare new alerts to previous alert "the **parent**" alert. Behavior: when an new alert is created, if an alert already exists with the same name and values for the fields defined under groupBy, the alert(s) will be attached to the first (parent) alert as children.             |
 
 ---
 
