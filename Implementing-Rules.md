@@ -15,8 +15,8 @@ Rules are YAML objects that define what constitutes a security threat. They are 
 | `impact` | `object` | Map of `confidentiality`, `integrity`, `availability` (**0-3**).                                            |
 | `where` | `string` | **CEL Expression**. The primary trigger condition.                                                          |
 | `correlation` | `[]object` | **Correlation logic**. Defines historical searches to perform if `where` is true.                           |
-| `deduplicateBy` | `[]string` | Fields used to **suppress** similar alerts. If matches continue within the time window, no new alerts are created. |
-| `groupBy` | `[]string` | Fields used to compare new alerts to previous alert "the **parent**" alert. Behavior: when an new alert is created, if an alert already exists with the same name and values for the fields defined under groupBy, the alert(s) will be attached to the first (parent) alert as children.             |
+| `deduplicateBy` | `[]string` | **Noise Reduction**. Fields used to suppress repetitive alerts (e.g., Brute Force, DoS). Mutually exclusive with `groupBy`. **Must use mapped fields (`adversary.*`, `target.*`) or prefixed raw fields (`lastEvent.*`).** |
+| `groupBy` | `[]string` | **Audit Trail**. Fields used to group related events under a parent alert (e.g., Malware, Exfiltration). Mutually exclusive with `deduplicateBy`. **Must use mapped fields (`adversary.*`, `target.*`) or prefixed raw fields (`lastEvent.*`).** |
 
 ---
 
@@ -86,15 +86,42 @@ The **Impact Score** of an alert is calculated as the **maximum value** among it
 ### correlation Operators
 These operators define how historical searches are performed in OpenSearch:
 
-- `filter_term`: **Exact match (Case-sensitive)**. 
+- `filter_term`: **Exact match**. 
   - Uses an OpenSearch `term` query.
   - Recommended for `keyword`, `ip`, or `numeric` fields.
-  - If used on a `text` field, the engine automatically attempts to use its `.keyword` sub-field to ensure an exact match.
-- `filter_match`: **Full-text search (Case-insensitive)**. 
+  - **Do NOT use `.keyword` suffix**. The SDK handles this automatically.
+- `filter_match`: **Full-text search**. 
   - Uses an OpenSearch `match` query.
-  - Recommended for `text` fields where you want to find words regardless of case.
-  - If used on a `keyword` field, the engine automatically converts it to a `term` query for efficiency.
+  - Recommended for `text` fields.
 - `must_not_term`: **Exclude exact match**. The inverse of `filter_term`.
 - `must_not_match`: **Exclude full-text match**. The inverse of `filter_match`.
+
+## 📌 Field Mapping and Prefixing
+
+When defining `deduplicateBy` or `groupBy`, you must use the correct field names from the generated Alert structure, NOT the raw event fields directly.
+
+### 1. Adversary and Target
+The engine automatically maps `origin` and `target` from the event to `adversary` and `target` in the Alert, based on the `adversary: origin` (default) or `adversary: target` setting.
+
+- **If `adversary: origin`**:
+  - `origin.*` -> `adversary.*`
+  - `target.*` -> `target.*`
+
+- **If `adversary: target`**:
+  - `origin.*` -> `target.*`
+  - `target.*` -> `adversary.*`
+
+**Example**: Instead of `origin.ip`, use `adversary.ip` (or `target.ip`).
+
+### 2. Raw Event Data
+For all other fields used in deduplication or grouping (e.g., `log.message`, `event.code`), you must prefix them with `lastEvent.` to access the triggering event data.
+
+- `log.hostId` -> `lastEvent.log.hostId`
+- `event.code` -> `lastEvent.event.code`
+
+### 3. Usage Guidelines
+- **Noise Reduction (`deduplicateBy`)**: Use for high-volume events (Brute Force, DoS, Scans).
+- **Audit Trail (`groupBy`)**: Use for discrete events where every instance matters (Malware, Priv Escalation).
+- **NEVER use both**. Choose the one that best fits the detection logic.
 
 For more CEL functions, see the [CEL Overloads Guide](CEL-Overloads).
