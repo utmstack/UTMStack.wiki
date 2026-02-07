@@ -35,6 +35,17 @@ Correlation rules look back in time to find patterns across multiple events. If 
 - **indexPattern**: Usually `v11-log-*` for events.
 - **with**: Defines the search filters. You can use values from the *triggering* event using `{{.path}}`.
 
+### 3. Guidelines: When to use Correlation?
+
+**Use Simple Triggers (No `afterEvents` - Remove if present) for:**
+- **High-fidelity threats** where a single occurrence is critical (e.g., `Malware`, `Ransomware`, `Exploit`, `Intrusion`, `Threat Detection`).
+- **Immediate detection** is required.
+- Do NOT use correlation if `count` would be 1.
+
+**Use Correlation (`afterEvents` with `count > 1`) for:**
+- **Threshold-based threats** where a single event is noise but multiple are suspicious (e.g., `Brute Force`, `DoS`, `Scanning`).
+- **Contextual detection** where you need to find a sequence of events (e.g., A followed by B).
+
 ---
 
 ## 🌩️ Impact and Severity
