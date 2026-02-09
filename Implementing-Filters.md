@@ -61,6 +61,10 @@ Every step can be made conditional using **CEL expressions**. If the expression 
       where: 'exists("log.message")'
   ```
 
+> **⚠️ Important Syntax Note**: When using special YAML characters like `!`, `[`, `{`, `*`, or `&` at the start of a value (like a `where` clause), you **MUST** enclose the entire expression in quotes (single `'` or double `"`).
+> - ❌ Invalid: `where: !equals("status", "ok")`
+> - ✅ Valid: `where: '!equals("status", "ok")'`
+
 ### Stopping Processing (`drop`)
 If you encounter "noise" (logs that shouldn't be stored or analyzed), use the `drop` step. It immediately stops the pipeline and discards the log.
 ```yaml

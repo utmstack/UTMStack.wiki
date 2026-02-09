@@ -9,8 +9,7 @@ The `where` field in rules and filters uses a customized version of the Common E
 
 | Category | Function | Field Type (Log) | Literal Type (Rule) | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| **Existence** | `exists("f")` | Any | N/A | Checks if a field exists. |
-| **Logic** | `safe("f", def)` | String, Num, Bool | Matches Field | Returns field value or `def` if missing. |
+| **Logic** | `exists("f")` | Any | N/A | Checks if a field exists. |
 | **Flexible Match** | `equals("f", val)` | String, Num | String, Int, Double | "Best-effort" equality. Matches even if types differ (str vs num). |
 | | `oneOf("f", [...])` | Any | List of Any | True if field matches any item using flexible matching. |
 | **Strict String** | `equalsIgnoreCase("f", "v")` | String | String | Case-insensitive equality. |
@@ -31,10 +30,19 @@ The `where` field in rules and filters uses a customized version of the Common E
 | | `isWorkDay("f")` | String (ISO8601) | N/A | True if Monday to Friday. |
 | | `isBetweenTime("f", "start", "end")` | String (ISO8601) | String ("HH:MM") | True if falls within range. |
 
-## 🚀 Example: Multi-Condition Detection
-```yaml
-where: >
-  exists("origin.ip") && 
-  !inCIDR("origin.ip", "10.0.0.0/8") && 
-  (startsWith("origin.user", "admin_") || equals("origin.user", "root"))
-```
+## 🌟 Best Practices
+
+### 1. Avoid `safe()`
+The `safe("field", "default")` function is deprecated. Instead, use specific functions which handle missing fields automatically:
+- **Existence**: Use `exists("field")`
+- **Equality**: Use `equals("field", "value")` (returns false if missing)
+- **Lists**: Use `oneOf("field", ["a", "b"])`
+- **Comparison**: Use `greaterThan("field", 10)`
+
+### 2. Regex Optimization
+Avoid using `regexMatch` for simple case-insensitive equality comparisons.
+- **Bad**: `regexMatch("status", "(E|e)rror")`
+- **Good**: `equalsIgnoreCase("status", "error")`
+
+Use `regexMatch` only for complex pattern matching (e.g., validating formats).
+
