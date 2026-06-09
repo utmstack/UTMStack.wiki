@@ -22,12 +22,12 @@ You can check for multiple distinct event patterns:
 correlation:
   - indexPattern: "v11-log-*"
     count: 5
-    within: "now-1h"
+    within: "1h"
     with:
       - { field: "action", operator: "filter_term", value: "failure" }
   - indexPattern: "v11-log-*"
     count: 1
-    within: "now-5m"
+    within: "5m"
     with:
       - { field: "action", operator: "filter_term", value: "success" }
 ```
@@ -37,11 +37,11 @@ Use the `or` field within `correlation` to match either of two conditions:
 ```yaml
 correlation:
   - indexPattern: "v11-log-*"
-    within: "now-12h"
+    within: "12h"
     count: 1
     or:
       - indexPattern: "v11-alert-*"
-        within: "now-24h"
+        within: "24h"
         count: 2
 ```
 

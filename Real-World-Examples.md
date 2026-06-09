@@ -24,7 +24,7 @@ pipeline:
   where: 'exists("origin.ip") && equals("actionResult", "failure")'
   correlation:
     - indexPattern: v11-log-auth_logs
-      within: now-1h
+      within: 1h
       count: 5
       with:
         - { field: "origin.ip.keyword", operator: "filter_term", value: "{{.origin.ip}}" }
@@ -58,7 +58,7 @@ pipeline:
     !inCIDR("target.ip", "10.0.0.0/8") && !inCIDR("target.ip", "192.168.0.0/16")
   correlation:
     - indexPattern: "v11-log-*"
-      within: "now-24h"
+      within: "24h"
       count: 1
       with:
         - { field: "target.ip.keyword", operator: "filter_term", value: "{{.target.ip}}" }
@@ -81,7 +81,7 @@ Detects sensitive actions performed outside of normal business hours.
     oneOf("action", ["file_access", "admin_action"])
   correlation:
     - indexPattern: "v11-log-*"
-      within: "now-7d"
+      within: "168h"
       count: 1
       with:
         - { field: "origin.user.keyword", operator: "filter_term", value: "{{.origin.user}}" }

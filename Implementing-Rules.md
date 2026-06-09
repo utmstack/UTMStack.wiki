@@ -81,7 +81,7 @@ The **Impact Score** of an alert is calculated as the **maximum value** among it
   # Correlation: Find FAILURES from the same address
   correlation:
     - indexPattern: v11-log-*
-      within: now-12h
+      within: 12h
       count: 5
       with:
         - field: origin.ip.keyword
