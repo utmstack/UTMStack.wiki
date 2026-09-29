@@ -21,14 +21,14 @@ pipeline:
   dataTypes: [auth_logs]
   name: "Brute Force Detected"
   impact: { confidentiality: 3, integrity: 2, availability: 1 }
-  where: 'exists("origin.ip") && equals("actionResult", "failure")'
+  where: 'exists("origin.ip") && equals("actionResult", "failed")'
   correlation:
     - indexPattern: v11-log-auth_logs
       within: 1h
       count: 5
       with:
         - { field: "origin.ip.keyword", operator: "filter_term", value: "{{.origin.ip}}" }
-        - { field: "actionResult.keyword", operator: "filter_term", value: "failure" }
+        - { field: "actionResult.keyword", operator: "filter_term", value: "failed" }
   deduplicateBy: [origin.ip]
 ```
 

@@ -17,7 +17,7 @@ Metadata fields that describe the event itself.
 | `tenantId` | Unique ID of the organization the event belongs to. |
 | `tenantName` | Human-readable name of the tenant. |
 | `action` | The activity performed (e.g., `login`, `file_create`, `connection`). |
-| `actionResult` | The outcome of the action (`success`, `failure`, `denied`). |
+| `actionResult` | The outcome of the action. Canonical values: `succeeded`, `allowed` (positive) and `failed`, `blocked`, `denied` (negative). |
 | `protocol` | Network protocol used (e.g., `tcp`, `udp`, `http`). |
 | `connectionStatus` | Status of the connection (e.g., `established`, `closed`). |
 | `statusCode` | Numerical status if applicable (e.g., HTTP 404). |
